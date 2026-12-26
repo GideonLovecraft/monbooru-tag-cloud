@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tag cloud · Monbooru</title>
+  <link rel="stylesheet" href="/static/shared/base.css">
+  <link rel="stylesheet" href="/static/main.css">
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="static/tag-cloud.css">
+</head>
+<body>
+<div id="tag-cloud-page" class="tag-cloud-page cloud-colour-{{.Colour}} cloud-font-{{.Font}}" data-placement="{{.Placement}}" data-angle="{{.Angle}}" data-font="{{.Font}}" data-size="{{.TextSize}}" data-spread="{{.Spread}}" data-gap="{{.Gap}}">
+  <div class="tag-cloud-top">
+    <header class="tag-cloud-head">
+      <h1>Tag cloud</h1>
+      <p class="tag-cloud-summary">
+        Showing <strong>{{.ShownCount}}</strong> of {{.MatchingCount}} tags
+        <span class="tag-cloud-summary-sep" aria-hidden="true">·</span>
+        {{.Gallery}}
+      </p>
+    </header>
+
+    <form class="tag-cloud-controls" method="get" action="" aria-label="Tag cloud settings">
+      <input type="hidden" name="categories" value="{{.CategoriesMode}}">
+      <input type="hidden" name="placement" value="{{.Placement}}">
+      <input type="hidden" name="colour" value="{{.Colour}}">
+      <input type="hidden" name="angle" value="{{.Angle}}">
+      <div class="tag-cloud-control tag-cloud-control-categories">
+        <div class="tag-cloud-categories-head">
+          <span class="tag-cloud-label">Categories</span>
+          <div class="tag-cloud-presets">
+            {{range .Presets}}
+            <a class="tag-cloud-preset{{if .Active}} is-active{{end}}" href="{{.URL}}" title="{{.Title}}"{{if .Active}} aria-current="true"{{end}}>{{.Label}}</a>
+            {{end}}
+          </div>
+        </div>
+        <div class="tag-cloud-chips">
+          {{range .Categories}}
+          <a class="tag-cloud-chip{{if .Active}} is-active{{end}}" href="{{.URL}}" style="--cloud-cat: {{catColor .Colour}}">
+            <span class="tag-cloud-chip-check" aria-hidden="true">{{if .Active}}✓{{else}}+{{end}}</span>
+            <span class="tag-cloud-chip-dot" aria-hidden="true"></span>
+            <span>{{.Label}}</span>
+          </a>
+          {{end}}
+        </div>
+      </div>
+
+      <div class="tag-cloud-options">
+        <div class="tag-cloud-option">
+          <label class="tag-cloud-option-label" for="tag-cloud-limit">Show</label>
+          <input class="tag-cloud-number" id="tag-cloud-limit" name="limit" type="number" min="1" max="1000" step="1" value="{{.Limit}}" inputmode="numeric" onchange="this.form.requestSubmit()">
+          <span class="tag-cloud-unit">tags</span>
+        </div>
+        <div class="tag-cloud-option">
+          <span class="tag-cloud-option-label">Placement</span>
+          <div class="tag-cloud-toggle" role="group" aria-label="Placement">
+            {{range .Placements}}
+            <a href="{{.URL}}" title="{{.Title}}" class="{{if .Active}}is-active{{end}}"{{if .Active}} aria-current="true"{{end}}>{{.Label}}</a>
+            {{end}}
+          </div>
+        </div>
+        <div class="tag-cloud-option">
+          <span class="tag-cloud-option-label">Angles</span>
+          <div class="tag-cloud-toggle" role="group" aria-label="Angles">
+            {{range .Angles}}
+            <a href="{{.URL}}" title="{{.Title}}" class="{{if .Active}}is-active{{end}}"{{if .Active}} aria-current="true"{{end}}>{{.Label}}</a>
+            {{end}}
+          </div>
+        </div>
+        <div class="tag-cloud-option">
+          <span class="tag-cloud-option-label">Colour</span>
+          <div class="tag-cloud-toggle" role="group" aria-label="Colour">
+            {{range .Colours}}
+            <a href="{{.URL}}" class="{{if .Active}}is-active{{end}}"{{if .Active}} aria-current="true"{{end}}>{{.Label}}</a>
+            {{end}}
+          </div>
+        </div>
+        <div class="tag-cloud-option tag-cloud-option-font">
+          <label class="tag-cloud-option-label" for="tag-cloud-font">Font</label>
+          <select class="tag-cloud-select" id="tag-cloud-font" name="font" onchange="this.form.requestSubmit()">
+            <option value="ui"{{if eq .Font "ui"}} selected{{end}}>UI / Sans</option>
+            <option value="serif"{{if eq .Font "serif"}} selected{{end}}>Serif</option>
+            <option value="quill"{{if eq .Font "quill"}} selected{{end}}>Quill</option>
+            <option value="hand"{{if eq .Font "hand"}} selected{{end}}>Hand</option>
+            <option value="gothic"{{if eq .Font "gothic"}} selected{{end}}>Gothic</option>
+            <option value="greengoth"{{if eq .Font "greengoth"}} selected{{end}}>Greengoth</option>
+            <option value="ruslan"{{if eq .Font "ruslan"}} selected{{end}}>Ruslan</option>
+            <option value="marck"{{if eq .Font "marck"}} selected{{end}}>Marck Script</option>
+            <option value="impact"{{if eq .Font "impact"}} selected{{end}}>Impact</option>
+            <option value="arialblack"{{if eq .Font "arialblack"}} selected{{end}}>Arial Black</option>
+            <option value="trebuchet"{{if eq .Font "trebuchet"}} selected{{end}}>Trebuchet MS</option>
+            <option value="verdana"{{if eq .Font "verdana"}} selected{{end}}>Verdana</option>
+            <option value="tahoma"{{if eq .Font "tahoma"}} selected{{end}}>Tahoma</option>
+            <option value="comic"{{if eq .Font "comic"}} selected{{end}}>Comic Sans</option>
+            <option value="courier"{{if eq .Font "courier"}} selected{{end}}>Courier New</option>
+            <option value="palatino"{{if eq .Font "palatino"}} selected{{end}}>Palatino</option>
+            <option value="cambria"{{if eq .Font "cambria"}} selected{{end}}>Cambria</option>
+            <option value="constantia"{{if eq .Font "constantia"}} selected{{end}}>Constantia</option>
+            <option value="segoepr"{{if eq .Font "segoepr"}} selected{{end}}>Segoe Print</option>
+            <option value="segoesc"{{if eq .Font "segoesc"}} selected{{end}}>Segoe Script</option>
+            <option value="gabriola"{{if eq .Font "gabriola"}} selected{{end}}>Gabriola</option>
+            <option value="bahnschrift"{{if eq .Font "bahnschrift"}} selected{{end}}>Bahnschrift</option>
+            <option value="candara"{{if eq .Font "candara"}} selected{{end}}>Candara</option>
+            <option value="corbel"{{if eq .Font "corbel"}} selected{{end}}>Corbel</option>
+            <option value="segoeui"{{if eq .Font "segoeui"}} selected{{end}}>Segoe UI</option>
+            <option value="random"{{if eq .Font "random"}} selected{{end}}>Random by category</option>
+          </select>
+        </div>
+        <label class="tag-cloud-option tag-cloud-range-control" for="tag-cloud-size">
+          <span class="tag-cloud-option-label">Text size</span>
+          <input class="tag-cloud-range" id="tag-cloud-size" name="size" type="range" min="40" max="140" step="5" value="{{.TextSize}}" oninput="this.nextElementSibling.value=this.value+'%'" onchange="this.form.requestSubmit()">
+          <output for="tag-cloud-size">{{.TextSize}}%</output>
+        </label>
+        <label class="tag-cloud-option tag-cloud-range-control" for="tag-cloud-spread">
+          <span class="tag-cloud-option-label">Size spread</span>
+          <input class="tag-cloud-range" id="tag-cloud-spread" name="spread" type="range" min="0" max="100" step="1" value="{{.Spread}}" oninput="this.nextElementSibling.value=this.value" onchange="this.form.requestSubmit()">
+          <output for="tag-cloud-spread">{{.Spread}}</output>
+        </label>
+        <label class="tag-cloud-option tag-cloud-range-control" for="tag-cloud-gap">
+          <span class="tag-cloud-option-label">Spacing</span>
+          <input class="tag-cloud-range" id="tag-cloud-gap" name="gap" type="range" min="0" max="32" step="1" value="{{.Gap}}" oninput="this.nextElementSibling.value=this.value" onchange="this.form.requestSubmit()">
+          <output for="tag-cloud-gap">{{.Gap}}</output>
+        </label>
+        <div class="tag-cloud-actions" id="tag-cloud-actions" hidden>
+          <select class="tag-cloud-select tag-cloud-saved" id="tag-cloud-saved" aria-label="Saved presets" disabled>
+            <option value="">Saved presets…</option>
+          </select>
+          <button class="btn-sm tag-cloud-action" id="tag-cloud-save" type="button">Save</button>
+          <button class="btn-sm tag-cloud-action" id="tag-cloud-export" type="button">Export PNG</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  {{if .Tags}}
+  <p class="tag-cloud-working" role="status">Arranging tags…</p>
+  <div class="tag-cloud-tags">
+    {{range .Tags}}
+    <a class="tag-cloud-tag cloud-tier-{{.Tier}}" href="{{tagSearchURL .CategoryName .Name}}" style="--cloud-cat: {{catColor .CategoryColor}}" data-usage="{{.UsageCount}}" data-category="{{.CategoryName}}" title="{{.CategoryName}} · {{.UsageCount}} {{plural .UsageCount "use" "uses"}}" aria-label="{{.Name}}, {{.CategoryName}}, {{.UsageCount}} {{plural .UsageCount "use" "uses"}}" target="_top">
+      <span class="tag-cloud-name">{{.Name}}</span>
+    </a>
+    {{end}}
+  </div>
+  {{else}}
+  <div class="tag-cloud-empty">
+    <p>No tags with any uses in this selection.</p>
+    <a href="?">Reset to core tags</a>
+  </div>
+  {{end}}
+</div>
+<script src="static/tag-cloud.js" defer></script>
+</body>
+</html>

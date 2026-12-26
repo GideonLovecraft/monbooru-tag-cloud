@@ -1,0 +1,391 @@
+/* Monbooru contract-2 standalone host page. The host's /theme.css supplies
+   the core palette and --cat-* colour remaps. These aliases cover the few
+   Bookbooru-only surface tokens used by the shared Tag Cloud styles. */
+:root {
+  --font-ui: 'Bookbooru UI', 'PT Sans', 'Segoe UI', sans-serif;
+  --bg-hover: color-mix(in srgb, var(--fg) 8%, var(--bg));
+  --bg-elevated: var(--bg-surface);
+  --bg-control: var(--bg-input);
+  --bg-control-hover: var(--bg-hover);
+  --border-strong: color-mix(in srgb, var(--border) 70%, var(--fg) 18%);
+  --muted: var(--fg-dim);
+  --on-accent: var(--fg);
+}
+* { box-sizing: border-box; }
+html { height: auto; min-height: 100%; overflow: auto; background: var(--bg); }
+body {
+  margin: 0;
+  display: block;
+  height: auto;
+  min-height: 100vh;
+  overflow: auto;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--fg);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--link); }
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-control);
+  color: var(--fg);
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+button:hover { background: var(--bg-control-hover); }
+button:disabled { opacity: .45; cursor: default; }
+input:focus, select:focus, button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 1px;
+}
+
+/* ---------- bundled reader fonts ---------- */
+@font-face {
+  font-family: 'Bookbooru Quill';
+  src: url('fonts/Tangerine-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Bookbooru Quill';
+  src: url('fonts/Tangerine-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Bookbooru Quill Cyrillic';
+  src: url('fonts/MarckScript-Regular.ttf') format('truetype');
+  font-weight: 400 700;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Bookbooru Gothic';
+  src: url('fonts/UnifrakturCook-Bold.ttf') format('truetype');
+  font-weight: 400 700;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Bookbooru Hand Cyrillic';
+  src: url('fonts/Caveat-Variable.ttf') format('truetype');
+  font-weight: 400 700;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Bookbooru Gothic Cyrillic';
+  src: url('fonts/RuslanDisplay-Regular.ttf') format('truetype');
+  font-weight: 400 700;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Bookbooru Greengoth';
+  src: url('fonts/Greengoth-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Bookbooru UI';
+  src: url('fonts/PTSans-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Bookbooru UI';
+  src: url('fonts/PTSans-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Bookbooru Tags';
+  src: url('fonts/PTSans-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Bookbooru Tags';
+  src: url('fonts/PTSans-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+
+
+/* ---------- Tag Atlas (native tag cloud) ---------- */
+#tag-cloud-page { padding: 20px 2px 46px; }
+.tag-cloud-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 13px 24px;
+}
+.tag-cloud-head {
+  display: block;
+  flex: 0 0 230px;
+  max-width: 100%;
+}
+.tag-cloud-head h1 {
+  margin: 0;
+  color: var(--fg);
+  font-family: var(--font-ui);
+  font-size: clamp(30px, 4vw, 44px);
+  font-weight: 700;
+  letter-spacing: -.035em;
+  line-height: 1.02;
+}
+.tag-cloud-summary { margin: 8px 0 0; color: var(--fg-dim); font-size: 13px; line-height: 1.35; }
+.tag-cloud-summary strong { color: var(--fg); font-weight: 700; }
+.tag-cloud-summary-sep { margin: 0 4px; opacity: .65; }
+
+.tag-cloud-controls {
+  display: grid;
+  flex: 1 1 760px;
+  gap: 9px;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-surface);
+}
+.tag-cloud-control { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 9px; min-width: 0; }
+.tag-cloud-control-categories { align-items: flex-start; }
+.tag-cloud-categories-head { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 9px; }
+.tag-cloud-number {
+  width: 64px;
+  height: 27px;
+  box-sizing: border-box;
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.tag-cloud-number:focus { border-color: var(--link); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent); }
+.tag-cloud-unit { color: var(--fg-dim); font-size: 12px; }
+.tag-cloud-range-control { cursor: pointer; }
+.tag-cloud-range { width: 88px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.tag-cloud-range-control output {
+  min-width: 2.4ch;
+  color: var(--fg);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.tag-cloud-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.tag-cloud-actions[hidden] { display: none; }
+.tag-cloud-saved { max-width: 180px; }
+.tag-cloud-action { min-height: 27px; padding: 3px 10px; border-radius: 7px; font-size: 12px; line-height: 1.2; }
+.tag-cloud-label {
+  flex: 0 0 auto;
+  min-width: 66px;
+  color: var(--fg-dim);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .09em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.tag-cloud-options { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 15px; padding-top: 9px; border-top: 1px solid var(--border); }
+.tag-cloud-option { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.tag-cloud-option-label {
+  color: var(--fg-dim);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.tag-cloud-select {
+  height: 27px;
+  max-width: 190px;
+  padding: 1px 22px 1px 7px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.tag-cloud-select:focus { border-color: var(--link); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent); }
+.tag-cloud-toggle { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+.tag-cloud-toggle a {
+  padding: 2px 8px;
+  border-radius: 5px;
+  color: var(--fg-dim);
+  font-size: 12px;
+  line-height: 1.25;
+  text-decoration: none;
+}
+.tag-cloud-toggle a:hover { color: var(--fg); background: var(--bg-hover); }
+.tag-cloud-toggle a.is-active {
+  color: var(--fg);
+  background: color-mix(in srgb, var(--accent) 20%, var(--bg));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 34%, var(--border));
+}
+.tag-cloud-presets { display: flex; align-items: center; flex-wrap: wrap; gap: 3px; }
+.tag-cloud-preset {
+  padding: 3px 8px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--fg-dim);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+}
+.tag-cloud-preset:hover { color: var(--fg); background: var(--bg-hover); }
+.tag-cloud-preset.is-active { color: var(--fg); border-color: var(--border-strong); background: var(--bg-hover); }
+.tag-cloud-chips { display: flex; flex: 1 1 360px; align-items: center; flex-wrap: wrap; gap: 5px; min-width: 0; }
+.tag-cloud-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 3px 8px 3px 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--fg-dim);
+  font-size: 11.5px;
+  line-height: 1.2;
+  text-decoration: none;
+}
+.tag-cloud-chip:hover { color: var(--fg); border-color: var(--border-strong); background: var(--bg-hover); }
+.tag-cloud-chip-check { color: var(--fg-dim); font-size: 10px; font-weight: 700; line-height: 1; }
+.tag-cloud-chip-dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: var(--cloud-cat); opacity: .55; }
+.tag-cloud-chip.is-active {
+  color: var(--fg);
+  border-color: color-mix(in srgb, var(--cloud-cat) 52%, var(--border));
+  background: color-mix(in srgb, var(--cloud-cat) 13%, var(--bg-surface));
+}
+.tag-cloud-chip.is-active .tag-cloud-chip-check { color: var(--link); }
+.tag-cloud-chip.is-active .tag-cloud-chip-dot { opacity: 1; }
+
+.tag-cloud-working {
+  display: none;
+  margin: 8px 2px 0;
+  color: var(--link);
+  font-size: 13px;
+  font-weight: 700;
+}
+.tag-cloud-page.is-arranging .tag-cloud-working { display: block; }
+.tag-cloud-page.is-arranging .tag-cloud-tags { opacity: .38; pointer-events: none; }
+.tag-cloud-tags {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1px 4px;
+  width: 100%;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 14px 10px 18px;
+}
+.tag-cloud-tag {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .2em;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  color: var(--fg);
+  font-family: var(--font-ui);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: background-color .12s ease, color .12s ease;
+}
+.tag-cloud-tag:hover, .tag-cloud-tag:focus-visible { color: var(--fg); text-decoration: none; background: var(--bg-hover); }
+.tag-cloud-tag:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
+.tag-cloud-name { min-width: 0; }
+
+/* JS packs the same links into a real cloud. Without it, or on a narrow
+   screen, the weighted flow above remains the readable fallback. */
+.tag-cloud-tags.is-packed { display: block; position: relative; padding: 0; }
+.tag-cloud-tags.is-packed .tag-cloud-tag {
+  position: absolute;
+  margin: 0;
+  width: max-content;
+  max-width: none;
+  white-space: nowrap;
+}
+
+.tag-cloud-tag.cloud-tier-1 { font-size: clamp(35px, 4vw, 48px); font-weight: 700; letter-spacing: -.035em; line-height: 1.03; }
+.tag-cloud-tag.cloud-tier-2 { font-size: clamp(28px, 3vw, 37px); font-weight: 700; letter-spacing: -.03em; line-height: 1.06; }
+.tag-cloud-tag.cloud-tier-3 { font-size: clamp(23px, 2.35vw, 29px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+.tag-cloud-tag.cloud-tier-4 { font-size: clamp(19px, 1.8vw, 22px); font-weight: 400; line-height: 1.15; }
+.tag-cloud-tag.cloud-tier-5 { font-size: 17px; font-weight: 400; line-height: 1.2; }
+.tag-cloud-tag.cloud-tier-6 { font-size: 14px; font-weight: 400; line-height: 1.25; }
+
+.cloud-colour-category .tag-cloud-tag { color: var(--cloud-cat); }
+.cloud-colour-category .tag-cloud-tag:hover,
+.cloud-colour-category .tag-cloud-tag:focus-visible {
+  color: var(--cloud-cat);
+  background: var(--bg-hover);
+}
+.cloud-colour-mono .tag-cloud-tag { color: var(--fg); }
+
+.cloud-font-quill .tag-cloud-tag { font-family: 'Bookbooru Quill', 'Bookbooru Quill Cyrillic', var(--font-ui); }
+.cloud-font-hand .tag-cloud-tag { font-family: 'Bookbooru Hand Cyrillic', var(--font-ui); }
+.cloud-font-gothic .tag-cloud-tag { font-family: 'Bookbooru Gothic', 'Bookbooru Gothic Cyrillic', var(--font-ui); }
+.cloud-font-greengoth .tag-cloud-tag { font-family: 'Bookbooru Greengoth', var(--font-ui); }
+.cloud-font-ruslan .tag-cloud-tag { font-family: 'Bookbooru Gothic Cyrillic', var(--font-ui); }
+.cloud-font-marck .tag-cloud-tag { font-family: 'Bookbooru Quill Cyrillic', var(--font-ui); }
+.cloud-font-serif .tag-cloud-tag { font-family: Georgia, 'Times New Roman', serif; }
+.cloud-font-impact .tag-cloud-tag { font-family: Impact, 'Arial Black', sans-serif; }
+.cloud-font-arialblack .tag-cloud-tag { font-family: 'Arial Black', Impact, sans-serif; }
+.cloud-font-trebuchet .tag-cloud-tag { font-family: 'Trebuchet MS', Verdana, sans-serif; }
+.cloud-font-verdana .tag-cloud-tag { font-family: Verdana, Tahoma, sans-serif; }
+.cloud-font-tahoma .tag-cloud-tag { font-family: Tahoma, Verdana, sans-serif; }
+.cloud-font-comic .tag-cloud-tag { font-family: 'Comic Sans MS', 'Comic Sans', cursive; }
+.cloud-font-courier .tag-cloud-tag { font-family: 'Courier New', Courier, monospace; }
+.cloud-font-palatino .tag-cloud-tag { font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif; }
+.cloud-font-cambria .tag-cloud-tag { font-family: Cambria, Georgia, serif; }
+.cloud-font-constantia .tag-cloud-tag { font-family: Constantia, Georgia, serif; }
+.cloud-font-segoepr .tag-cloud-tag { font-family: 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive; }
+.cloud-font-segoesc .tag-cloud-tag { font-family: 'Segoe Script', 'Lucida Handwriting', cursive; }
+.cloud-font-gabriola .tag-cloud-tag { font-family: Gabriola, Georgia, serif; }
+.cloud-font-bahnschrift .tag-cloud-tag { font-family: Bahnschrift, 'DIN Alternate', 'Arial Narrow', sans-serif; }
+.cloud-font-candara .tag-cloud-tag { font-family: Candara, Optima, 'Segoe UI', sans-serif; }
+.cloud-font-corbel .tag-cloud-tag { font-family: Corbel, 'Segoe UI', sans-serif; }
+.cloud-font-segoeui .tag-cloud-tag { font-family: 'Segoe UI', var(--font-ui); }
+
+.tag-cloud-empty {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  padding: 34px 18px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 15px;
+  color: var(--fg-dim);
+  text-align: center;
+}
+.tag-cloud-empty p { margin: 0; }
+
+@media (max-width: 760px) {
+  #tag-cloud-page { padding-top: 14px; }
+  .tag-cloud-head { flex-basis: 100%; }
+  .tag-cloud-controls { padding: 12px; border-radius: 13px; }
+  .tag-cloud-control-categories { gap: 8px; }
+  .tag-cloud-label { min-width: 100%; }
+  .tag-cloud-tags { justify-content: flex-start; padding: 11px 0 14px; }
+  .tag-cloud-tag.cloud-tier-1 { font-size: 34px; }
+  .tag-cloud-tag.cloud-tier-2 { font-size: 28px; }
+  .tag-cloud-tag.cloud-tier-3 { font-size: 23px; }
+}
