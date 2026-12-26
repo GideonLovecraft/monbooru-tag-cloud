@@ -2,7 +2,7 @@
 
 A native-feeling Tag Cloud page for Monbooru, built from Bookbooru's Tag Cloud implementation and using the **contract 2** plugin surface with a real top-menu `nav` slot.
 
-![Tag Cloud plugin showing a dark theme, tag cloud and compact controls](docs/screenshot.webp)
+![Tag Cloud plugin showing a dark theme, tag cloud and compact controls](https://raw.githubusercontent.com/GideonLovecraft/monbooru-tag-cloud/main/docs/screenshot.webp)
 
 This repository previously carried the contract-1 Python plugin. It now carries the contract-2 Go rewrite; the old Python implementation is deprecated and removed from the current tree (it remains in this repository's history).
 
