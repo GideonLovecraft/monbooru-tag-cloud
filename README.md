@@ -18,22 +18,22 @@ From this repository:
 
 ```powershell
 go test ./...
-go build -trimpath -o tag-cloud-v2.exe .
+go build -trimpath -o tag-cloud.exe .
 ```
 
-Create a folder named `tag-cloud-v2` inside Monbooru's `plugins` folder and copy:
+Create a folder named `tag-cloud` inside Monbooru's `plugins` folder and copy:
 
 ```text
-tag-cloud-v2/
-  tag-cloud-v2.exe
+tag-cloud/
+  tag-cloud.exe
   plugin.toml
   README.md
   LICENSE
 ```
 
-The static files, fonts and HTML are embedded in the executable. Restart Monbooru if needed, enable **tag-cloud-v2** in Settings → Plugins, and approve its read-only pairing. The **Tag Cloud** item appears in the top menu and opens `/p/tag-cloud-v2/cloud/`.
+The static files, fonts and HTML are embedded in the executable. Restart Monbooru if needed, enable **tag-cloud** in Settings → Plugins, and approve its read-only pairing. The **Tag Cloud** item appears in the top menu and opens `/p/tag-cloud/cloud/`.
 
-Linux builds use `go build -trimpath -o tag-cloud-v2 .` and `command = "./tag-cloud-v2"`.
+Linux builds use `go build -trimpath -o tag-cloud .` and `command = "./tag-cloud"`.
 
 ## What it does
 
@@ -68,7 +68,7 @@ go test ./...
 monbooru plugin check .
 ```
 
-The plugin declares contract 2, version 2.0.0, a read grant and a single `nav` slot (`id = "cloud"`, path `/cloud/{gallery}/`).
+The plugin declares contract 2, version 2.0.1, a read grant and a single `nav` slot (`id = "cloud"`, path `/cloud/{gallery}/`).
 
 ## Licence and credit
 

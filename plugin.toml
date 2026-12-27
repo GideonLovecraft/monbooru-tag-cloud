@@ -1,8 +1,8 @@
 contract = 2
-version = "2.0.0"
+version = "2.0.1"
 description = "A read-only tag cloud page for Monbooru, built on Bookbooru's Tag Cloud."
-command = "./tag-cloud-v2"
-command_windows = "./tag-cloud-v2.exe"
+command = "./tag-cloud"
+command_windows = "./tag-cloud.exe"
 
 grants = ["read"]
 
