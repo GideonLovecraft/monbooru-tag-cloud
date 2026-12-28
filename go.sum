@@ -1,2 +1,2 @@
-github.com/monbooru/registry/sdk/go v0.1.0 h1:sG0AeW8A07D3GbxNRehzjxaXQCZKO9isKd0UjDrtPr0=
-github.com/monbooru/registry/sdk/go v0.1.0/go.mod h1:Sm2tzFr+pPDdTG5hP4E+P0YUjiL8pNiLQDF3mlXSSls=
+github.com/monbooru/registry/sdk/go v0.1.1-0.20261220153844-673405c2bddb h1:/h+kHFvM+AD4JDXCsjotS37YQBrw44kVvBoy+9WT0xU=
+github.com/monbooru/registry/sdk/go v0.1.1-0.20261220153844-673405c2bddb/go.mod h1:Sm2tzFr+pPDdTG5hP4E+P0YUjiL8pNiLQDF3mlXSSls=

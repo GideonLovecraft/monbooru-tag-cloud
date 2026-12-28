@@ -5,7 +5,7 @@
 
   var GOLDEN = Math.PI * (3 - Math.sqrt(5));
   var MIN_PACK_WIDTH = 1000;
-  var MAX_PACK_TAGS = 1000;
+  var MAX_PACK_TAGS = 250;
   var PRESET_KEY = "monbooru_tag_cloud_presets_v1";
   // Rotated text leaves spare ellipse area, so aim the source ellipse wider
   // than the final desired 1:1 silhouette.
@@ -501,7 +501,7 @@
         var url = URL.createObjectURL(blob);
         var link = document.createElement("a");
         link.href = url;
-        link.download = "bookbooru-tag-cloud.png";
+        link.download = "monbooru-tag-cloud.png";
         document.body.appendChild(link);
         link.click();
         link.remove();

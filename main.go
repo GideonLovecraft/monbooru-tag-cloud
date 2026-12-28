@@ -1,5 +1,5 @@
-// Command tag-cloud-v2 is a Monbooru contract-2 plugin that renders the
-// Bookbooru Tag Cloud as a read-only top-level navigation page.
+// Command tag-cloud-v2 is a Monbooru contract-2 plugin that renders a
+// read-only tag cloud as a top-level navigation page.
 package main
 
 import (
@@ -42,7 +42,7 @@ func (a *app) cloudPage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	state, data := tagCloudChoices(r.URL.Query(), cats)
-	tags, total, err := loadTagCloud(r.Context(), a.Plugin, gallery, cats, state.Selected, state.Limit)
+	tags, total, err := loadTagCloud(r.Context(), a.Plugin, gallery, cats, state.Selected, state.Limit, monplug.Visible(r))
 	if err != nil {
 		http.Error(w, "Could not read tags: "+err.Error(), http.StatusBadGateway)
 		return

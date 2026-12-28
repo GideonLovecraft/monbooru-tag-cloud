@@ -9,11 +9,12 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 )
 
 const (
 	tagCloudMinTags = 1
-	tagCloudMaxTags = 1000
+	tagCloudMaxTags = 250
 	tagPageSize     = 500
 )
 
@@ -44,6 +45,7 @@ type monTagPage struct {
 
 type cloudCaller interface {
 	Call(ctx context.Context, method, route string, in, out any) error
+	Count(ctx context.Context, gallery, query string) (int, error)
 }
 
 type tagCloudState struct {
@@ -106,11 +108,7 @@ func templateFuncs() template.FuncMap {
 			return template.CSS("var(--cat-" + strings.ToLower(strings.TrimPrefix(color, "#")) + "," + color + ")")
 		},
 		"tagSearchURL": func(category, name string) template.URL {
-			query := name
-			if !strings.EqualFold(category, "general") {
-				query = category + ":" + name
-			}
-			return template.URL("/?q=" + url.QueryEscape(query))
+			return template.URL("/?q=" + url.QueryEscape(category+":"+name))
 		},
 		"plural": func(n int, one, many string) string {
 			if n == 1 {
@@ -340,7 +338,7 @@ func fetchCategories(ctx context.Context, p cloudCaller, gallery string) ([]monC
 	return cats, nil
 }
 
-func loadTagCloud(ctx context.Context, p cloudCaller, gallery string, cats []monCategory, selected map[string]bool, limit int) ([]tagCloudTag, int, error) {
+func loadTagCloud(ctx context.Context, p cloudCaller, gallery string, cats []monCategory, selected map[string]bool, limit int, visible string) ([]tagCloudTag, int, error) {
 	byName := make(map[string]monCategory, len(cats))
 	var chosen []monCategory
 	for _, c := range cats {
@@ -352,7 +350,15 @@ func loadTagCloud(ctx context.Context, p cloudCaller, gallery string, cats []mon
 	if len(chosen) == 0 {
 		return nil, 0, nil
 	}
-	pageSize := min(limit, tagPageSize)
+	fetchLimit := limit
+	if visible != "" {
+		// Hidden-only tags sink out of the total-usage order, so inspect a wider
+		// pool before asking the search API how many of each tag's uses remain.
+		// ponytail: at most 500 tags per category; widen past this if a library
+		// has more than 500 hidden-heavy tags above its visible top 250.
+		fetchLimit = min(tagPageSize, max(limit*2, 50))
+	}
+	pageSize := min(fetchLimit, tagPageSize)
 	type candidate struct {
 		tag monTag
 		cat monCategory
@@ -378,10 +384,41 @@ func loadTagCloud(ctx context.Context, p cloudCaller, gallery string, cats []mon
 					all = append(all, candidate{tag: t, cat: cat})
 				}
 			}
-			if len(answer.Results) < pageSize || page*pageSize >= answer.Total || page >= (limit+pageSize-1)/pageSize {
+			if len(answer.Results) < pageSize || page*pageSize >= answer.Total || page >= (fetchLimit+pageSize-1)/pageSize {
 				break
 			}
 		}
+	}
+	if visible != "" && len(all) > 0 {
+		var wg sync.WaitGroup
+		var once sync.Once
+		var firstErr error
+		sem := make(chan struct{}, 12)
+		for i := range all {
+			wg.Add(1)
+			sem <- struct{}{}
+			go func(i int) {
+				defer wg.Done()
+				defer func() { <-sem }()
+				n, err := p.Count(ctx, gallery, all[i].cat.Name+":"+all[i].tag.Name+" "+visible)
+				if err != nil {
+					once.Do(func() { firstErr = err })
+					return
+				}
+				all[i].tag.UsageCount = n
+			}(i)
+		}
+		wg.Wait()
+		if firstErr != nil {
+			return nil, 0, firstErr
+		}
+		kept := all[:0]
+		for _, c := range all {
+			if c.tag.UsageCount > 0 {
+				kept = append(kept, c)
+			}
+		}
+		all = kept
 	}
 	sort.SliceStable(all, func(i, j int) bool {
 		a, b := all[i].tag, all[j].tag

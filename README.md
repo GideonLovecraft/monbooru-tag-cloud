@@ -10,7 +10,7 @@ This repository previously carried the contract-1 Python plugin. It now carries 
 
 - Monbooru **dev** with plugin contract 2
 - Read permission for the plugin (no write, delete or inference grants requested)
-- Go 1.25+ to build
+- Go 1.27.5+ to build
 
 ## Install
 
@@ -38,6 +38,7 @@ Linux builds use `go build -trimpath -o tag-cloud .` and `command = "./tag-cloud
 ## What it does
 
 - Reads categories and tags through the paired Monbooru API.
+- Respects Monbooru's `X-Monbooru-Ceiling` header: tag usage counts include only images visible at the user's rating ceiling, and hidden-only tags are left out.
 - Builds the same centred, collision-checked, aspect-balanced cloud as Bookbooru.
 - Category scope presets: **Core** (exactly general, artist, copyright and character), **All tags**. There is no separate Meta preset.
 - Category chips with Monbooru's theme-mapped category colours, plus a Mono mode.
@@ -57,7 +58,7 @@ The bundled fonts include OFL-licensed Latin/Cyrillic faces. Extra system font c
 - `GET /api/v1/categories`
 - `GET /api/v1/tags?category=…&sort=usage&order=desc&limit=…&show_zero=0&type=tag`
 
-and merges the selected categories into one ranked list. Tags are read in pages of up to 500, so the cloud can show up to 1000 tags.
+and merges the selected categories into one ranked list. Tags are read in pages of up to 500, and the cloud can show up to 250 tags. Under a rating ceiling, visible usage is counted through the image search API.
 
 The browser-side `static/tag-cloud.js` is the Bookbooru packer/renderer. `static/tag-cloud.css` and the bundled font faces also come from Bookbooru, with a small Monbooru theme-compatibility block. The page loads Monbooru's `/static/shared/base.css`, `/static/main.css` and `/theme.css`, so active themes and category colour remaps apply inside the iframe.
 
@@ -68,7 +69,7 @@ go test ./...
 monbooru plugin check .
 ```
 
-The plugin declares contract 2, version 2.0.1, a read grant and a single `nav` slot (`id = "cloud"`, path `/cloud/{gallery}/`).
+The plugin declares contract 2, version 2.0.2, a read grant and a single `nav` slot (`id = "cloud"`, path `/cloud/{gallery}/`).
 
 ## Licence and credit
 

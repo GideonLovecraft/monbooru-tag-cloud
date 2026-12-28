@@ -5,7 +5,9 @@ import (
 	"context"
 	"html/template"
 	"net/url"
+	"strconv"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -93,11 +95,15 @@ func TestTagCloudTogglesKeepRelativeState(t *testing.T) {
 type fakeCaller struct {
 	tags       map[string]monTagPage
 	categories []monCategory
+	visible    map[string]int
+	mu         sync.Mutex
 	calls      []string
 }
 
 func (f *fakeCaller) Call(_ context.Context, method, route string, _ any, out any) error {
+	f.mu.Lock()
 	f.calls = append(f.calls, method+" "+route)
+	f.mu.Unlock()
 	u, _ := url.Parse(route)
 	switch target := out.(type) {
 	case *[]monCategory:
@@ -108,6 +114,13 @@ func (f *fakeCaller) Call(_ context.Context, method, route string, _ any, out an
 		panic("unexpected output type")
 	}
 	return nil
+}
+
+func (f *fakeCaller) Count(_ context.Context, gallery, query string) (int, error) {
+	f.mu.Lock()
+	f.calls = append(f.calls, "COUNT "+gallery+" "+query)
+	f.mu.Unlock()
+	return f.visible[strings.Fields(query)[0]], nil
 }
 
 func TestLoadTagCloudMergesCategoriesAndRanksByUsage(t *testing.T) {
@@ -124,7 +137,7 @@ func TestLoadTagCloudMergesCategoriesAndRanksByUsage(t *testing.T) {
 		}},
 	}
 	selected := map[string]bool{"general": true, "character": true}
-	rows, total, err := loadTagCloud(context.Background(), fake, "sample gallery", cats, selected, 3)
+	rows, total, err := loadTagCloud(context.Background(), fake, "sample gallery", cats, selected, 3, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -152,6 +165,54 @@ func TestLoadTagCloudMergesCategoriesAndRanksByUsage(t *testing.T) {
 	}
 }
 
+func TestLoadTagCloudCountsOnlyVisibleUsesUnderCeiling(t *testing.T) {
+	cats := testCategories()
+	fake := &fakeCaller{
+		categories: cats,
+		tags: map[string]monTagPage{
+			"general": {Total: 4, Results: []monTag{
+				{ID: 1, Name: "hidden_only", Category: "general", UsageCount: 100},
+				{ID: 2, Name: "mostly_hidden", Category: "general", UsageCount: 90},
+				{ID: 3, Name: "popular_visible", Category: "general", UsageCount: 80},
+				{ID: 4, Name: "small_visible", Category: "general", UsageCount: 70},
+			}},
+		},
+		visible: map[string]int{
+			"general:hidden_only":     0,
+			"general:mostly_hidden":   10,
+			"general:popular_visible": 40,
+			"general:small_visible":   30,
+		},
+	}
+	visible := "-rating:sensitive -rating:questionable -rating:explicit"
+	rows, _, err := loadTagCloud(context.Background(), fake, "sample gallery", cats,
+		map[string]bool{"general": true}, 3, visible)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != 3 {
+		t.Fatalf("rows = %+v", rows)
+	}
+	got := []string{
+		rows[0].Name + "=" + strconv.Itoa(rows[0].UsageCount),
+		rows[1].Name + "=" + strconv.Itoa(rows[1].UsageCount),
+		rows[2].Name + "=" + strconv.Itoa(rows[2].UsageCount),
+	}
+	want := []string{"popular_visible=40", "small_visible=30", "mostly_hidden=10"}
+	if strings.Join(got, "|") != strings.Join(want, "|") {
+		t.Fatalf("visible ranking = %v, want %v", got, want)
+	}
+	foundCount := false
+	for _, call := range fake.calls {
+		if call == "COUNT sample gallery general:hidden_only "+visible {
+			foundCount = true
+		}
+	}
+	if !foundCount {
+		t.Fatalf("no ceiling-filtered count for hidden_only: %v", fake.calls)
+	}
+}
+
 func TestCloudTemplateRendersPluginLinks(t *testing.T) {
 	cats := testCategories()
 	state, data := tagCloudChoices(url.Values{}, cats)
@@ -171,10 +232,11 @@ func TestCloudTemplateRendersPluginLinks(t *testing.T) {
 	for _, want := range []string{
 		`<script src="static/tag-cloud.js" defer></script>`,
 		`href="?`,
-		`href="/?q=zebra"`,
+		`href="/?q=general%3Azebra"`,
 		`target="_top"`,
 		`style="--cloud-cat: var(--cat-3d90e3,#3d90e3)"`,
 		`data-placement="popularity"`,
+		`max="250"`,
 	} {
 		if !strings.Contains(html, want) {
 			t.Fatalf("rendered page lacks %q", want)
